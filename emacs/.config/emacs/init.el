@@ -48,6 +48,9 @@
   :demand t
   :init
   (require-theme 'modus-themes)
+  (setq modus-operandi-palette-overrides
+        '((comment red-cooler)))
+  (setq modus-themes-mixed-fonts t)
   :config
   (if (display-graphic-p)
       (modus-themes-load-theme 'modus-operandi)
@@ -300,12 +303,61 @@ is already narrowed. Lifted from: https://endlessparentheses.com/emacs-narrow-or
 
 
 ;;; Shells, terminals & REPLs
+(define-minor-mode mch/hasten-term-mode
+  "Minor mode for hastening terminal buffers."
+  :init-value nil
+  :global nil
+  (if mch/hasten-term-mode
+      (progn
+        (setq-local font-lock-defaults '(nil t))
+        (setq-local fast-but-imprecise-scrolling t)
+        (setq-local redisplay-skip-fontification-on-input t)
+        (setq-local scroll-conservatively most-positive-fixnum)
+        (setq-local hscroll-margin 0)
+        (setq-local scroll-margin 0)
+        (setq-local scroll-step 0)
+        (setq-local hscroll-step 0)
+        (setq-local auto-hscroll-mode nil)
+        (setq-local truncate-lines t)
+        (setq-local nobreak-char-display nil)
+        (setq-local line-spacing 0)
+        (setq-local mode-line-format nil)
+        (setq-local echo-keystrokes 0)
+        (setq-local process-adaptive-read-buffering nil)
+        (let ((output-max (* 1024 1024)))
+          (when (< read-process-output-max output-max)
+            (setq-local read-process-output-max output-max)))
+        (buffer-disable-undo)
+        (let ((inhibit-redisplay t)
+              (inhibit-message t)
+              (modes '(electric-pair-local-mode
+                       electric-indent-local-mode
+                       display-line-numbers-mode
+                       display-fill-column-indicator-mode
+                       hl-line-mode
+                       show-paren-local-mode
+                       flymake-mode
+                       eldoc-mode
+                       auto-composition-mode
+                       corfu-mode)))
+          (dolist (mode modes)
+            (when (and (boundp mode)
+                       (symbol-value mode)
+                       (fboundp mode))
+              (ignore-errors
+                (funcall mode -1))))))))
+
 (use-package eat
   :ensure t
-  :hook (eshell-load . eat-eshell-mode)
+  :hook ((eshell-load . eat-eshell-mode)
+         (eat-mode . mch/hasten-term-mode))
   :init
   (setq eshell-visual-commands nil)
   :config
+  (setq eat-minimum-latency 0.01
+        eat-maximum-latency 0.05)
+  (setq eat-term-scrollback-size (* 64 1024))
+  (setq eat-enable-shell-prompt-annotation nil)
   (setq eat-kill-buffer-on-exit t))
 
 
@@ -316,6 +368,11 @@ is already narrowed. Lifted from: https://endlessparentheses.com/emacs-narrow-or
   :config
   (setq isearch-lazy-count t
         lazy-count-prefix-format "(%s/%s) "))
+
+(use-package imenu
+  :ensure nil
+  :config
+  (setq imenu-auto-rescan t))
 
 (use-package avy
   :ensure t
@@ -559,7 +616,8 @@ Lifted from: https://www.masteringemacs.org/article/iedit-interactive-multi-occu
 (use-package text-mode
   :ensure nil
   :no-require t
-  :hook (text-mode . visual-line-mode))
+  :hook ((text-mode . visual-line-mode)
+         (text-mode . variable-pitch-mode)))
 
 ;;;; Org-mode
 (use-package org
