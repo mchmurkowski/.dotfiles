@@ -1,4 +1,5 @@
 test -z "$PROFILEREAD" && . /etc/profile || true
 
-export EDITOR="emacsclient --no-window-system --alternate-editor=''"
-export VISUAL="emacsclient --create-frame --alternate-editor=''"
+export EDITOR="emacs --no-window-system"
+export SUDO_EDITOR="mg -s"
+export VISUAL="emacs"

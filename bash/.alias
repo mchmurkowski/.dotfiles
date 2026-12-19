@@ -2,6 +2,10 @@ alias e="emacs --no-window-system"
 alias ff="emacsclient --no-wait --reuse-frame --alternate-editor=''"
 alias fo="emacsclient --no-wait --create-frame --alternate-editor=''"
 
+alias eshell="emacs --no-window-system --eval='(eshell)'"
+alias dired="emacs --no-window-system --eval='(dired (substring (pwd) 10))'"
+alias calc="emacs --no-window-system --eval='(full-calc)'"
+
 alias ping="ping -c 5"
 
 # be verbose about file operations
@@ -19,3 +23,6 @@ alias find="fd"
 alias grep="rg"
 alias ls="eza -x --group-directories-first"
 alias tree="eza --tree --group-directories-first"
+
+# better repl feel for chicken scheme
+alias csi="rlwrap csi -q"
