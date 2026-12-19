@@ -12,7 +12,6 @@ Contains configuration for:
 - eza
 - fuzzel
 - git
-- river
 - starship
 - tmux
 
