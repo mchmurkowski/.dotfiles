@@ -10,7 +10,6 @@ Contains configuration for:
 - editorconfig
 - emacs
 - eza
-- fuzzel
 - git
 - starship
 - tmux
