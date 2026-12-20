@@ -27,7 +27,7 @@
   (defun mch/setup-frame-font ()
     "Setup the default font and line spacing."
     (if (getenv "WSLENV")
-        (set-frame-font "IBM Plex Mono-14" nil t)
+        (set-frame-font "IBM Plex Mono-15" nil t)
       (set-frame-font "IBM Plex Mono-13" nil t))
     (set-face-attribute 'variable-pitch nil :family "IBM Plex Serif" :height 1.1)
     (set-face-attribute 'fixed-pitch nil :family "IBM Plex Mono")
@@ -295,6 +295,7 @@ is already narrowed. Lifted from: https://endlessparentheses.com/emacs-narrow-or
 ;;; Dired
 (use-package dired
   :ensure nil
+  :hook (dired-mode . dired-hide-details-mode)
   :init
   (setq global-auto-revert-non-file-buffers t)
   :config
@@ -346,6 +347,10 @@ is already narrowed. Lifted from: https://endlessparentheses.com/emacs-narrow-or
                        (fboundp mode))
               (ignore-errors
                 (funcall mode -1))))))))
+
+(use-package eshell
+  :ensure nil
+  :hook ((eshell-mode . mch/hasten-term-mode)))
 
 (use-package eat
   :ensure t
@@ -589,18 +594,10 @@ Lifted from: https://www.masteringemacs.org/article/iedit-interactive-multi-occu
   :hook (ielm-mode . electric-pair-local-mode))
 
 ;;;;; Scheme
-(use-package geiser
-  :ensure t
-  :hook (scheme-mode . geiser-mode)
-  :init
-  (with-eval-after-load 'org
-    (org-babel-do-load-languages
-     'org-babel-load-languages
-     '((scheme . t)))))
-
-(use-package geiser-racket
-  :after geiser
-  :ensure t)
+(use-package scheme
+  :ensure nil
+  :config
+  (setq scheme-program-name "csi -:c -q"))
 
 ;;;;; Fennel
 (use-package fennel-mode
